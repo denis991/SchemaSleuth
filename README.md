@@ -65,7 +65,7 @@ SchemaSleuth will not execute migrations or replace database-specific query plan
 
 ## Project status
 
-<badge color="warning">Documentation-first</badge>
+**Status: documentation-first.**
 
 The repository currently contains planning documentation and a source placeholder. It does not yet include a database adapter, executable command, package manifest, or automated tests.
 
