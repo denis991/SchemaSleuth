@@ -1,36 +1,41 @@
 # Development guide
 
-## Current state
+## Runtime
 
-This repository is documentation-first. No application entry point, dependency manifest, or runnable development command has been added yet. Do not assume that `npm run dev`, tests, or builds are available until their scripts are committed and verified.
+SchemaSleuth uses native Node.js ES modules and built-in APIs. Node.js 22 or newer is required. The initial core has no runtime dependency. A database driver is supplied by the consuming application and injected through the adapter's query function.
 
-## Planned toolchain
+## Validate the project
 
-TypeScript and Node.js are the proposed baseline. The exact Node.js version, package manager, module format, scripts, and dependencies will be selected in the first implementation task and recorded here.
+```bash
+node --version
+npm test
+npm run check
+```
 
-## Planned repository conventions
+## CLI
 
-- Keep implementation code under `src/`.
-- Keep product, architecture, and contributor documentation under `docs/`.
-- Add tests alongside the test strategy selected for the first implementation; avoid duplicating coverage.
-- Keep configuration files at the root only when required by the toolchain.
-- Prefer small modules with explicit responsibilities and stable interfaces.
-- Do not add dependencies without a concrete requirement.
+Compare two versioned JSON snapshots:
 
-## Commands
+```bash
+node src/cli.mjs diff before.json after.json
+node src/cli.mjs diff before.json after.json --format md
+node src/cli.mjs diff before.json after.json --format json --out report.json
+```
 
-The commands below are intentionally not listed yet: there is no package manifest or executable code to run. The first implementation change must add the actual scripts and replace this section with commands copied from the verified package configuration.
+## MySQL/MariaDB adapter
 
-## Engineering workflow
+Import `snapshotMysql` from `src/mysql-adapter.mjs` and provide:
 
-1. Read the product brief and architecture proposal before changing scope.
-2. Inspect the existing implementation and current branch state before editing.
-3. Preserve correct existing behavior; make the smallest change that solves the task.
-4. Add or update tests for genuinely new behavior and regressions in the existing test suite.
-5. Run focused checks first; do not repeat unusually long checks without a clear reason.
-6. Review the final diff for unrelated changes, secrets, generated files, and inaccurate documentation.
-7. Update documentation when behavior, configuration, or supported formats change.
+- a database/schema name;
+- an async query function accepting SQL and positional parameters;
+- an array of rows or the two-element mysql2 result tuple.
 
-## Definition of done
+The adapter queries INFORMATION_SCHEMA for base tables, columns, indexes, and foreign-key metadata. Every statement is SELECT-only. The adapter does not execute DDL, migrations, or other write statements. The consuming application owns the connection and credentials.
 
-A change is complete when its acceptance criteria are met, relevant checks pass, limitations are documented, and the repository documentation accurately reflects the resulting code.
+## Tests
+
+`npm test` runs deterministic unit tests for snapshot normalization, duplicate rejection, metadata row mapping, structural changes, risk ordering, stable change IDs, and Markdown reporting.
+
+## Risk boundaries
+
+Risk labels are static heuristics and must not be presented as a migration-safety guarantee. The MVP does not model data volume, locks, query plans, application version compatibility, or deployment sequencing.

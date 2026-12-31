@@ -1,0 +1,13 @@
+{
+  "name": "@denis991/schemasleuth",
+  "version": "0.1.0",
+  "private": false,
+  "type": "module",
+  "description": "Read-only database schema snapshots and deterministic structural diffs.",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "test": "node --test",
+    "check": "node --check src/cli.mjs && node --check src/schema.mjs && node --check src/mysql-adapter.mjs && node --check src/diff.mjs"
+  },
+  "license": "MIT"
+}
